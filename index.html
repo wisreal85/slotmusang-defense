@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>누리지기 · Nurijigi</title>
+<style>
+html,body{margin:0;height:100%;background:#07060d;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#unity-canvas{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:block;background:#07060d}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#ffd23f;font:16px system-ui,sans-serif}
+#bar{width:min(260px,70vw);height:10px;background:#2a1a3a;box-shadow:0 0 0 2px #5a3a10}
+#fill{height:100%;width:0;background:#ffb020}
+#err{color:#ff9aa2;font-size:13px;max-width:80vw;text-align:center}
+#loading{background:radial-gradient(ellipse at 50% 40%,#234b45,#101e22 75%);color:#ebdfbf;font:500 15px/1.65 system-ui,sans-serif;letter-spacing:.05em}
+#loading strong{font:600 38px/1.3 serif;letter-spacing:.12em;color:#f8e7be}
+#bar{height:3px;background:#41534e;box-shadow:none}#fill{background:#d6b67d}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading"><strong>누리지기</strong><div>불러오는 중…</div><div id="bar"><div id="fill"></div></div><div id="err"></div></div>
+<script src="Build/33b0831f3f46827ef1ce88fedd0a4676.loader.js"></script>
+<script>
+  var canvas = document.getElementById('unity-canvas');
+  var config = {
+    dataUrl: "Build/d43b95b496285f4e13e2cfc0a3a65bc1.data.unityweb",
+    frameworkUrl: "Build/b16e1001ba455daae0407c064375fa54.framework.js.unityweb",
+    codeUrl: "Build/944ad98084bf48614431452a6a0175a7.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "SlotMusang",
+    productName: "슬롯 무쌍",
+    productVersion: "1.0",
+    matchWebGLToCanvasSize: true,
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 3)
+  };
+  createUnityInstance(canvas, config, function (p) {
+    document.getElementById('fill').style.width = (p * 100) + '%';
+  }).then(function (inst) {
+    window.unityInstance = inst;
+    document.getElementById('loading').remove();
+    // 테스트용: ?demo=spin 등으로 장면 자동 재생
+    var demo = new URLSearchParams(location.search).get('demo');
+    if (demo) setTimeout(function () { inst.SendMessage('SlotMusang', 'DebugDemo', demo); }, 1500);
+  }).catch(function (e) {
+    document.getElementById('err').textContent = '실행 오류: ' + e;
+  });
+</script>
+</body>
+</html>
